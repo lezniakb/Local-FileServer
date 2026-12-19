@@ -1,0 +1,10 @@
+2026-11-12T11:33:00.021Z ip=172.21.0.1 action=login status=ok
+2026-11-12T11:33:01.807Z ip=172.21.0.1 action=download status=ok path="DoKlaudiusza.txt" size=454
+2026-11-12T12:47:33.887Z ip=172.21.0.1 action=login status=ok
+2026-11-12T12:47:57.494Z ip=172.21.0.1 action=logout status=ok
+2026-12-12T13:47:59.748Z ip=172.21.0.1 action=login status=ok
+2026-12-12T13:52:09.937Z ip=172.21.0.1 action=login status=ok
+2026-12-12T13:52:16.092Z ip=172.21.0.1 action=download status=ok path="Beat Saber Custom Maps (2026-12-12).7z" size=911170094
+2026-12-12T13:53:23.174Z ip=172.21.0.1 action=download status=ok path="!szablon.pracy.dyplomowej.(v.10-lukart).doc" size=681472
+2026-12-12T13:53:33.071Z ip=172.21.0.1 action=download status=ok path="Źródło wiedzy.docx" size=19333
+2026-12-12T13:53:43.801Z ip=172.21.0.1 action=download status=ok path="Źródło wiedzy.docx" size=19333

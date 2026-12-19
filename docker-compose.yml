@@ -1,0 +1,59 @@
+services:
+  fileserver:
+    build: .
+    image: home-fileserver:latest
+    container_name: home-fileserver
+    restart: unless-stopped
+
+    ports:
+      # Port po stronie hosta konfigurowalny przez HOST_PORT w .env —
+      # przydatne gdy 8080 jest już zajęty przez inny proces/kontener.
+      - "${HOST_PORT:-8080}:8080"
+
+    environment:
+      # Hasło TYLKO do widoku Administratora (usuwanie, zmiana nazw, ustawienia, logi).
+      # Zwykły dostęp (przeglądanie, pobieranie, przesyłanie) działa bez hasła.
+      APP_PASSWORD: ${APP_PASSWORD:?Ustaw APP_PASSWORD w pliku .env}
+      PORT: 8080
+      ROOT_DIR: /data
+      # Opcjonalna nazwa wyświetlana w nagłówku aplikacji.
+      SERVER_NAME: ${SERVER_NAME:-Domowy serwer plików}
+      # Opcjonalny adres LAN używany do generowania kodu QR (np. http://192.168.1.50:8080).
+      LAN_URL: ${LAN_URL:-}
+      # Domyślny maksymalny rozmiar pojedynczego przesyłanego pliku (w MB) —
+      # można go później zmieniać na żywo w Panelu Administratora.
+      MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-20480}
+      # Domyślny czas sesji administratora (w godzinach).
+      SESSION_TTL_HOURS: ${SESSION_TTL_HOURS:-24}
+      # Maksymalny łączny (nieskompresowany) rozmiar folderu pobieranego
+      # jako jedno archiwum ZIP (w MB). Archiwum jest budowane w /tmp,
+      # czyli w RAM (patrz tmpfs i mem_limit niżej) — te trzy wartości
+      # trzeba zmieniać razem.
+      MAX_ZIP_MB: ${MAX_ZIP_MB:-4096}
+      LOG_DIR: /app/logs
+      CONFIG_DIR: /app/config
+      STATIC_DIR: /app/static
+      RUST_LOG: info
+
+    volumes:
+      # Folder po lewej stronie to ten, który udostępniasz w sieci LAN.
+      - ${SHARED_FOLDER}:/data
+      # Podpięcie frontendu na żywo: zmiana plików w ./static wymaga tylko restartu.
+      - ./static:/app/static:ro
+      # Trwałe ustawienia aplikacji zmieniane w Panelu Administratora (settings.json).
+      - ./config:/app/config
+      # Log dostępu (IP, akcja, metadane pliku) — poza /data celowo.
+      - ./logs:/app/logs
+
+    # --- Utwardzenie kontenera ---
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: true
+    tmpfs:
+      # Rozmiar musi być powyżej MAX_ZIP_MB powyżej — tu tworzone są
+      # archiwa ZIP przed wysłaniem, więc to realnie zużycie RAM.
+      - /tmp:size=5g
+    mem_limit: 6g
+    pids_limit: 256

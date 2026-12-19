@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Domowy serwer plików</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+  <div id="drop-overlay" class="drop-overlay" hidden>
+    <div class="drop-overlay-inner">
+      <svg viewBox="0 0 24 24" class="drop-icon" aria-hidden="true">
+        <path d="M12 3v12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M7.2 9.8 12 5l4.8 4.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M4.5 16v2.7A2.3 2.3 0 0 0 6.8 21h10.4a2.3 2.3 0 0 0 2.3-2.3V16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+      </svg>
+      <p>Upuść pliki lub całe foldery, aby je przesłać</p>
+    </div>
+  </div>
+
+  <div id="app-screen" class="app-screen">
+    <header class="topbar">
+      <div class="brand">
+        <span id="brand-label" class="brand-label">Domowy serwer plików</span>
+        <span id="admin-badge" class="admin-badge" hidden>ADMIN</span>
+      </div>
+      <nav id="breadcrumb" class="breadcrumb" aria-label="Ścieżka folderu"></nav>
+      <div class="topbar-actions">
+        <button id="qr-btn" class="btn btn-ghost btn-sm" type="button" title="Połącz telefon przez kod QR">
+          <svg viewBox="0 0 24 24" class="btn-icon" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="1.7"/>
+            <rect x="14" y="3" width="7" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="1.7"/>
+            <rect x="3" y="14" width="7" height="7" rx="1" fill="none" stroke="currentColor" stroke-width="1.7"/>
+            <path d="M14 14h3v3h-3zM19 14h2v2h-2zM14 19h2v2h-2zM18 18h3v3h-3z" fill="currentColor"/>
+          </svg>
+          <span class="btn-text-mobile-hide">Telefon / QR</span>
+        </button>
+
+        <button id="admin-login-btn" class="btn btn-secondary btn-sm" type="button">
+          <svg viewBox="0 0 24 24" class="btn-icon" aria-hidden="true">
+            <path d="M12 3 5 6v6c0 4.5 3 8.3 7 9.5 4-1.2 7-5 7-9.5V6l-7-3Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+          </svg>
+          <span>Administrator</span>
+        </button>
+
+        <button id="admin-panel-btn" class="btn btn-primary btn-sm" type="button" hidden>
+          <svg viewBox="0 0 24 24" class="btn-icon" aria-hidden="true">
+            <circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.7"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" fill="none" stroke="currentColor" stroke-width="1.5"/>
+          </svg>
+          <span>Panel Admina</span>
+        </button>
+
+        <button id="logout-btn" class="btn btn-ghost btn-sm" type="button" hidden>Wyloguj</button>
+      </div>
+    </header>
+
+    <div id="readonly-banner" class="info-banner" hidden>
+      Tryb tylko do odczytu: przesyłanie plików zostało wyłączone przez administratora.
+    </div>
+
+    <div class="toolbar">
+      <div class="toolbar-primary">
+        <button type="button" id="upload-photos-folder-btn" class="btn btn-primary" title="Idealne dla telefonu: wybierz zdjęcia z galerii i zapisz je w nowym folderze">
+          <svg viewBox="0 0 24 24" class="btn-icon" aria-hidden="true">
+            <rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/>
+            <circle cx="8.5" cy="10" r="1.5" fill="currentColor"/>
+            <path d="m21 16-5-5-6 6-3-3-4 4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Zdjęcia do folderu
+        </button>
+
+        <button type="button" id="upload-folder-btn" class="btn btn-secondary" title="Prześlij cały folder wraz ze strukturą podfolderów">
+          <svg viewBox="0 0 24 24" class="btn-icon" aria-hidden="true">
+            <path d="M3 7a2 2 0 0 1 2-2h4.17a2 2 0 0 1 1.41.59l1 1A2 2 0 0 0 12.99 7H19a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z" fill="none" stroke="currentColor" stroke-width="1.6"/>
+            <path d="M12 11.5v5M9.7 13.7l2.3-2.3 2.3 2.3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Prześlij folder
+        </button>
+        <input id="folder-input" class="visually-hidden" type="file" webkitdirectory directory multiple>
+
+        <button type="button" id="upload-files-btn" class="btn btn-secondary">
+          <svg viewBox="0 0 24 24" class="btn-icon" aria-hidden="true">
+            <path d="M12 16V5M7.5 9.3 12 4.8l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M5 16.5v1.8A2.2 2.2 0 0 0 7.2 20.5h9.6a2.2 2.2 0 0 0 2.2-2.2v-1.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+          Prześlij pliki
+        </button>
+        <input id="file-input" class="visually-hidden" type="file" multiple>
+
+        <button id="new-folder-btn" class="btn btn-secondary" type="button">
+          <svg viewBox="0 0 24 24" class="btn-icon" aria-hidden="true">
+            <path d="M12 6.5v11M6.5 12h11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+          Nowy folder
+        </button>
+
+        <button type="button" id="download-zip-btn" class="btn btn-secondary">
+          <svg viewBox="0 0 24 24" class="btn-icon" aria-hidden="true">
+            <path d="M3 7a2 2 0 0 1 2-2h4.17a2 2 0 0 1 1.41.59l1 1A2 2 0 0 0 12.99 7H19a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z" fill="none" stroke="currentColor" stroke-width="1.6"/>
+            <path d="M12 9v5.3M9.8 12.1l2.2 2.2 2.2-2.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Pobierz (.zip)
+        </button>
+      </div>
+
+      <div class="toolbar-secondary">
+        <input id="search-input" class="search-input" type="search" placeholder="Filtruj w tym folderze…" aria-label="Filtruj pliki w bieżącym folderze">
+
+        <select id="sort-select" class="select-input" aria-label="Sortowanie">
+          <option value="name_asc">Nazwa A–Z</option>
+          <option value="name_desc">Nazwa Z–A</option>
+          <option value="date_desc">Najnowsze</option>
+          <option value="date_asc">Najstarsze</option>
+          <option value="size_desc">Największe</option>
+          <option value="size_asc">Najmniejsze</option>
+        </select>
+
+        <div class="view-toggle" role="group" aria-label="Widok listy">
+          <button id="view-list-btn" type="button" class="toggle-btn active" title="Widok listy">Lista</button>
+          <button id="view-grid-btn" type="button" class="toggle-btn" title="Widok siatki z miniaturami">Siatka</button>
+        </div>
+
+        <span id="status-text" class="status-text" aria-live="polite"></span>
+      </div>
+    </div>
+
+    <div id="admin-selection-bar" class="selection-bar" hidden>
+      <span id="selection-count">Zaznaczono: 0</span>
+      <div class="selection-actions">
+        <button id="select-all-btn" class="btn btn-ghost btn-sm" type="button">Zaznacz wszystkie</button>
+        <button id="select-none-btn" class="btn btn-ghost btn-sm" type="button">Odznacz</button>
+        <button id="bulk-delete-btn" class="btn btn-danger btn-sm" type="button">Usuń zaznaczone</button>
+      </div>
+    </div>
+
+    <div id="notification-area" class="notification-area" aria-live="assertive"></div>
+
+    <section id="file-grid" class="file-list" aria-live="polite"></section>
+    <p id="empty-state" class="empty-state" hidden></p>
+  </div>
+
+  <!-- Upload tray (supports active progress + persistent verbose error breakdown + retry) -->
+  <div id="upload-tray" class="upload-tray" hidden aria-live="polite"></div>
+
+  <!-- Photo Folder Upload Modal (optimized for mobile phones: iOS & Android) -->
+  <div id="photo-modal" class="dialog" hidden role="dialog" aria-modal="true" aria-labelledby="photo-modal-title">
+    <div class="dialog-box dialog-wide">
+      <div class="dialog-header">
+        <h2 id="photo-modal-title">Wyślij zdjęcia lub pliki do folderu</h2>
+        <button id="photo-modal-close" class="icon-btn" type="button" aria-label="Zamknij">&times;</button>
+      </div>
+      <p class="dialog-desc">
+        Na telefonach wybór całego folderu z Galerii bywa ograniczony przez system. Tutaj możesz podać nazwę folderu i wybrać naraz dowolną liczbę zdjęć i filmów — serwer automatycznie utworzy folder i wyśle wszystko stabilnie w paczce z ponawianiem po błędach Wi-Fi.
+      </p>
+
+      <div class="form-field">
+        <label for="photo-folder-name">Nazwa nowego folderu (zostaw puste, aby wysłać do bieżącego folderu)</label>
+        <input id="photo-folder-name" class="text-input" type="text" placeholder="np. Wakacje_2026">
+      </div>
+
+      <div class="form-field">
+        <label for="photo-duplicate-select">Jeśli plik o tej samej nazwie już istnieje</label>
+        <select id="photo-duplicate-select" class="select-input full-width">
+          <option value="">Domyślna polityka serwera</option>
+          <option value="rename">Zmień nazwę automatycznie, np. IMG (1).jpg</option>
+          <option value="skip">Pomiń istniejące (idealne do wznawiania backupu zdjęć)</option>
+        </select>
+      </div>
+
+      <div class="picker-grid">
+        <button id="pick-gallery-btn" class="btn btn-primary btn-block" type="button">
+          Wybierz zdjęcia / filmy z galerii
+        </button>
+        <button id="pick-any-files-btn" class="btn btn-secondary btn-block" type="button">
+          Wybierz dowolne pliki
+        </button>
+        <button id="pick-native-folder-btn" class="btn btn-secondary btn-block" type="button">
+          Wybierz folder z pamięci urządzenia
+        </button>
+      </div>
+      <input id="photo-gallery-input" class="visually-hidden" type="file" multiple accept="image/*,video/*">
+      <input id="photo-any-input" class="visually-hidden" type="file" multiple>
+      <input id="photo-dir-input" class="visually-hidden" type="file" webkitdirectory directory multiple>
+
+      <div id="photo-selection-summary" class="selection-summary" hidden></div>
+
+      <div class="dialog-actions">
+        <button id="photo-clear-btn" class="btn btn-ghost" type="button" hidden>Wyczyść wybór</button>
+        <button id="photo-cancel-btn" class="btn btn-ghost" type="button">Anuluj</button>
+        <button id="photo-start-btn" class="btn btn-primary" type="button" disabled>Rozpocznij wysyłanie</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Login Modal -->
+  <div id="admin-login-dialog" class="dialog" hidden role="dialog" aria-modal="true" aria-labelledby="admin-login-title">
+    <form id="login-form" class="dialog-box" autocomplete="off">
+      <div class="dialog-header">
+        <h2 id="admin-login-title">Logowanie Administratora</h2>
+        <button id="admin-login-close" class="icon-btn" type="button" aria-label="Zamknij">&times;</button>
+      </div>
+      <p class="dialog-desc">
+        Zwykłe przeglądanie, pobieranie i przesyłanie działa bez hasła. Hasło odblokowuje usuwanie plików, zmianę nazw, ustawienia aplikacji oraz podgląd logów.
+      </p>
+      <div class="form-field">
+        <label for="password-input">Hasło administratora</label>
+        <input id="password-input" class="text-input" type="password" name="password" required autocomplete="current-password">
+      </div>
+      <div id="login-error" class="inline-error" role="alert" hidden></div>
+      <div class="dialog-actions">
+        <button id="admin-login-cancel" class="btn btn-ghost" type="button">Anuluj</button>
+        <button type="submit" class="btn btn-primary">Zaloguj jako Administrator</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Text Prompt Modal (for New Folder & Rename) -->
+  <div id="prompt-dialog" class="dialog" hidden role="dialog" aria-modal="true" aria-labelledby="prompt-title">
+    <form id="prompt-form" class="dialog-box" autocomplete="off">
+      <div class="dialog-header">
+        <h2 id="prompt-title">Wpisz nazwę</h2>
+        <button id="prompt-close" class="icon-btn" type="button" aria-label="Zamknij">&times;</button>
+      </div>
+      <div class="form-field">
+        <label id="prompt-label" for="prompt-input">Nazwa</label>
+        <input id="prompt-input" class="text-input" type="text" required>
+      </div>
+      <div class="dialog-actions">
+        <button id="prompt-cancel" class="btn btn-ghost" type="button">Anuluj</button>
+        <button id="prompt-ok" class="btn btn-primary" type="submit">Zatwierdź</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Confirm Delete Modal -->
+  <div id="confirm-dialog" class="dialog" hidden role="dialog" aria-modal="true" aria-labelledby="confirm-text">
+    <div class="dialog-box">
+      <p id="confirm-text"></p>
+      <div class="dialog-actions">
+        <button id="confirm-cancel" class="btn btn-ghost" type="button">Anuluj</button>
+        <button id="confirm-ok" class="btn btn-danger" type="button">Usuń</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- QR Code Modal for Phone Connection -->
+  <div id="qr-dialog" class="dialog" hidden role="dialog" aria-modal="true" aria-labelledby="qr-title">
+    <div class="dialog-box">
+      <div class="dialog-header">
+        <h2 id="qr-title">Połącz telefon w sieci Wi-Fi</h2>
+        <button id="qr-close" class="icon-btn" type="button" aria-label="Zamknij">&times;</button>
+      </div>
+      <p class="dialog-desc">
+        Zeskanuj kod aparatem telefonu podłączonego do tej samej sieci Wi-Fi. Nie wymaga hasła — od razu możesz wysyłać zdjęcia.
+      </p>
+      <div id="qr-container" class="qr-container"></div>
+      <div class="form-field">
+        <label for="qr-url-input">Adres w sieci lokalnej (możesz zmienić np. localhost na IP komputera):</label>
+        <input id="qr-url-input" class="text-input" type="url" placeholder="http://192.168.1.50:8080">
+      </div>
+      <p id="qr-localhost-hint" class="field-hint warn-text" hidden>
+        Uwaga: otwarto stronę przez „localhost”. Telefon nie połączy się z adresem localhost — wpisz powyżej adres IP komputera w sieci LAN (np. z polecenia <code>ipconfig</code>) albo zapisz stały adres LAN w Panelu Administratora.
+      </p>
+      <div class="dialog-actions">
+        <button id="qr-copy-btn" class="btn btn-secondary" type="button">Kopiuj adres</button>
+        <button id="qr-done-btn" class="btn btn-primary" type="button">Zamknij</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox Modal for Photos & Videos -->
+  <div id="lightbox" class="lightbox" hidden role="dialog" aria-modal="true" aria-label="Podgląd multimediów">
+    <div class="lightbox-top">
+      <div class="lightbox-title-wrap">
+        <span id="lightbox-name" class="lightbox-name"></span>
+        <span id="lightbox-meta" class="lightbox-meta"></span>
+      </div>
+      <div class="lightbox-actions">
+        <a id="lightbox-download" class="btn btn-secondary btn-sm" href="#">Pobierz</a>
+        <a id="lightbox-open-tab" class="btn btn-ghost btn-sm" href="#" target="_blank" rel="noopener">Nowa karta</a>
+        <button id="lightbox-close" class="btn btn-ghost btn-sm" type="button">Zamknij</button>
+      </div>
+    </div>
+    <div id="lightbox-stage" class="lightbox-stage">
+      <button id="lightbox-prev" class="lightbox-nav prev" type="button" aria-label="Poprzedni">&lsaquo;</button>
+      <div id="lightbox-media" class="lightbox-media"></div>
+      <button id="lightbox-next" class="lightbox-nav next" type="button" aria-label="Następny">&rsaquo;</button>
+    </div>
+  </div>
+
+  <!-- Administrator Dashboard Modal -->
+  <div id="admin-dialog" class="dialog" hidden role="dialog" aria-modal="true" aria-labelledby="admin-dialog-title">
+    <div class="dialog-box dialog-admin">
+      <div class="dialog-header">
+        <h2 id="admin-dialog-title">Panel Administratora</h2>
+        <button id="admin-close-btn" class="icon-btn" type="button" aria-label="Zamknij">&times;</button>
+      </div>
+
+      <div class="tabs" role="tablist">
+        <button type="button" class="tab-btn active" data-tab="settings" role="tab" aria-selected="true">Ustawienia</button>
+        <button type="button" class="tab-btn" data-tab="status" role="tab" aria-selected="false">Stan i Dysk</button>
+        <button type="button" class="tab-btn" data-tab="logs" role="tab" aria-selected="false">Logi i Błędy</button>
+      </div>
+
+      <!-- Tab: Settings -->
+      <form id="admin-settings-form" class="tab-panel" data-panel="settings">
+        <div class="settings-section">
+          <h3>Ogólne i wygląd</h3>
+          <div class="settings-grid">
+            <div class="form-field">
+              <label for="set-server-name">Nazwa serwera</label>
+              <input id="set-server-name" class="text-input" type="text" maxlength="80">
+            </div>
+            <div class="form-field">
+              <label for="set-lan-url">Stały adres LAN dla kodu QR (opcjonalnie)</label>
+              <input id="set-lan-url" class="text-input" type="url" placeholder="http://192.168.1.50:8080">
+            </div>
+            <div class="form-field">
+              <label for="set-default-view">Domyślny widok plików</label>
+              <select id="set-default-view" class="select-input full-width">
+                <option value="list">Lista (szczegóły)</option>
+                <option value="grid">Siatka z miniaturami zdjęć</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="set-default-sort">Domyślne sortowanie</label>
+              <select id="set-default-sort" class="select-input full-width">
+                <option value="name_asc">Nazwa A–Z</option>
+                <option value="name_desc">Nazwa Z–A</option>
+                <option value="date_desc">Najnowsze najpierw</option>
+                <option value="date_asc">Najstarsze najpierw</option>
+                <option value="size_desc">Największe najpierw</option>
+                <option value="size_asc">Najmniejsze najpierw</option>
+              </select>
+            </div>
+          </div>
+          <label class="check-row">
+            <input id="set-verbose-errors" type="checkbox">
+            <span><strong>Szczegółowe komunikaty błędów (verbose)</strong> — pokazuj kody błędów, szczegóły OS/HTTP i wskazówki naprawy w interfejsie</span>
+          </label>
+        </div>
+
+        <div class="settings-section">
+          <h3>Przesyłanie plików i folderów (w tym z telefonu)</h3>
+          <div class="settings-grid">
+            <div class="form-field">
+              <label for="set-max-upload">Maksymalny rozmiar pliku (MB)</label>
+              <input id="set-max-upload" class="text-input" type="number" min="1" max="1048576">
+            </div>
+            <div class="form-field">
+              <label for="set-duplicate-policy">Polityka duplikatów plików</label>
+              <select id="set-duplicate-policy" class="select-input full-width">
+                <option value="rename">Zmień nazwę — np. IMG (1).jpg</option>
+                <option value="skip">Pomiń istniejący plik (wznawianie folderu zdjęć)</option>
+                <option value="overwrite">Nadpisz istniejący plik</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="set-concurrency">Równoległe przesyłania (1–6)</label>
+              <input id="set-concurrency" class="text-input" type="number" min="1" max="6">
+              <span class="field-hint">Dla telefonów przez Wi-Fi zalecane: 2 lub 3.</span>
+            </div>
+            <div class="form-field">
+              <label for="set-retries">Automatyczne ponowienia po błędzie sieci (0–10)</label>
+              <input id="set-retries" class="text-input" type="number" min="0" max="10">
+              <span class="field-hint">Chroni długie wysyłanie zdjęć przed krótkimi zanikami Wi-Fi.</span>
+            </div>
+          </div>
+          <label class="check-row">
+            <input id="set-ignore-system" type="checkbox">
+            <span><strong>Ignoruj pliki systemowe</strong> przy wysyłaniu folderów (.DS_Store, Thumbs.db, desktop.ini, ._*)</span>
+          </label>
+          <label class="check-row">
+            <input id="set-sanitize-win" type="checkbox">
+            <span><strong>Automatycznie poprawiaj nazwy pod Windows/NTFS</strong> (zamienia znaki <code>: * ? " &lt; &gt; |</code> na <code>_</code> — zapobiega błędom przy zdjęciach z iOS/macOS)</span>
+          </label>
+        </div>
+
+        <div class="settings-section">
+          <h3>Uprawnienia zwykłych użytkowników (bez hasła)</h3>
+          <label class="check-row">
+            <input id="set-guest-upload" type="checkbox">
+            <span><strong>Zezwalaj na przesyłanie plików i folderów</strong> (wyłączenie włącza tryb tylko do odczytu dla gości)</span>
+          </label>
+          <label class="check-row">
+            <input id="set-guest-mkdir" type="checkbox">
+            <span><strong>Zezwalaj na tworzenie nowych folderów</strong></span>
+          </label>
+          <label class="check-row">
+            <input id="set-allow-zip" type="checkbox">
+            <span><strong>Zezwalaj na pobieranie całych folderów jako ZIP</strong></span>
+          </label>
+          <label class="check-row">
+            <input id="set-show-hidden" type="checkbox">
+            <span><strong>Pokazuj ukryte pliki i foldery</strong> (zaczynające się od kropki)</span>
+          </label>
+          <div class="settings-grid">
+            <div class="form-field">
+              <label for="set-max-zip">Limit rozmiaru archiwum ZIP (MB)</label>
+              <input id="set-max-zip" class="text-input" type="number" min="1" max="102400">
+            </div>
+            <div class="form-field">
+              <label for="set-session-ttl">Czas sesji administratora (godziny)</label>
+              <input id="set-session-ttl" class="text-input" type="number" min="1" max="720">
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <h3>Filtrowanie rozszerzeń plików</h3>
+          <div class="settings-grid">
+            <div class="form-field">
+              <label for="set-allowed-ext">Dozwolone rozszerzenia (puste = wszystkie)</label>
+              <input id="set-allowed-ext" class="text-input" type="text" placeholder="np. jpg, jpeg, png, heic, mp4, mov">
+            </div>
+            <div class="form-field">
+              <label for="set-blocked-ext">Zablokowane rozszerzenia</label>
+              <input id="set-blocked-ext" class="text-input" type="text" placeholder="np. exe, bat, cmd, sh">
+            </div>
+          </div>
+        </div>
+
+        <div id="settings-feedback" class="inline-info" hidden></div>
+
+        <div class="dialog-actions">
+          <button id="settings-reset-btn" class="btn btn-ghost" type="button">Przywróć domyślne</button>
+          <button id="settings-save-btn" class="btn btn-primary" type="submit">Zapisz ustawienia</button>
+        </div>
+      </form>
+
+      <!-- Tab: Status & Disk -->
+      <div class="tab-panel" data-panel="status" hidden>
+        <div id="admin-status-content" class="status-grid">
+          <p class="dim-text">Ładowanie stanu serwera…</p>
+        </div>
+        <div class="dialog-actions">
+          <button id="status-refresh-btn" class="btn btn-secondary" type="button">Odśwież</button>
+          <button id="revoke-sessions-btn" class="btn btn-secondary" type="button">Wyloguj inne sesje admina</button>
+          <button id="clear-lockouts-btn" class="btn btn-secondary" type="button">Odblokuj zablokowane IP</button>
+        </div>
+      </div>
+
+      <!-- Tab: Logs -->
+      <div class="tab-panel" data-panel="logs" hidden>
+        <div class="logs-toolbar">
+          <div class="filter-chips" id="log-filter-chips">
+            <button type="button" class="chip active" data-filter="all">Wszystkie</button>
+            <button type="button" class="chip" data-filter="errors">Tylko błędy</button>
+            <button type="button" class="chip" data-filter="upload">Wysyłanie</button>
+            <button type="button" class="chip" data-filter="delete">Usuwanie</button>
+            <button type="button" class="chip" data-filter="admin">Admin</button>
+          </div>
+          <div class="logs-controls">
+            <input id="log-search-input" class="search-input" type="search" placeholder="Szukaj w logach (IP, nazwa pliku…)">
+            <button id="logs-refresh-btn" class="btn btn-secondary btn-sm" type="button">Odśwież</button>
+            <button id="logs-clear-btn" class="btn btn-danger btn-sm" type="button">Wyczyść logi</button>
+          </div>
+        </div>
+        <div id="logs-meta" class="field-hint"></div>
+        <div id="logs-list" class="logs-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/qr.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

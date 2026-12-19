@@ -1,0 +1,51 @@
+Proprietary Source-Available Use-Only License (No Modifications)
+
+Copyright (c) 2026 lezniakb
+All Rights Reserved.
+
+This license governs the use of the Windows 11 Debloater, Privacy, RAM & Gaming
+Improver software, including all source code, scripts, modules, documentation,
+and associated files (collectively, the "Software").
+
+1. PERMITTED USE
+   Permission is hereby granted, free of charge, to any person obtaining a copy
+   of this Software directly from an authorized source, to download, view, and
+   use (execute) the Software in its original, unmodified form.
+
+   You may adjust local runtime configuration values (such as settings in
+   config.json) solely for your own local execution of the Software, provided
+   that no code is altered and no modified files are shared or distributed.
+
+2. RESTRICTIONS (NO MODIFICATIONS WITHOUT CONSENT)
+   Unless you have received prior explicit written consent from the Copyright
+   Holder, you may NOT:
+
+   a) Modify, alter, adapt, translate, patch, merge, or create derivative works
+      based upon the Software or any portion of its source code or scripts;
+   b) Copy, republish, redistribute, sublicense, sell, lease, or otherwise make
+      the Software (whether in original or modified form) available to any
+      third party;
+   c) Incorporate the Software, or any portion of its code, into another
+      project, script, package, or product;
+   d) Remove, obscure, or alter any copyright notice, attribution, or license
+      text included in the Software.
+
+3. REQUESTING CONSENT
+   Any permission to modify, adapt, create derivative works from, or
+   redistribute this Software requires explicit prior written consent from the
+   Copyright Holder.
+
+4. RESERVATION OF RIGHTS
+   All rights not expressly granted in this License are strictly reserved by
+   the Copyright Holder.
+
+5. DISCLAIMER OF WARRANTY AND LIMITATION OF LIABILITY
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE, AND NONINFRINGEMENT.
+
+   IN NO EVENT SHALL THE COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES, OR
+   OTHER LIABILITY—INCLUDING SYSTEM INSTABILITY, DATA LOSS, OR CONFIGURATION
+   CHANGES—WHETHER IN AN ACTION OF CONTRACT, TORT, OR OTHERWISE, ARISING FROM,
+   OUT OF, OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+   THE SOFTWARE.
